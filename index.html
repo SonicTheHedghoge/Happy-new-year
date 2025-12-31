@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 2026, Yerin!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Poppins:wght@300;600&display=swap');
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle, #0d0d1a, #1a1a33);
+    overflow: hidden;
+  }
+  .container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    text-align: center;
+    z-index: 2;
+    pointer-events: none;
+  }
+  h1 {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: glow 1.5s infinite alternate;
+    text-shadow: 0 0 20px #ffdd00, 0 0 40px #ffdd00;
+  }
+  h2 {
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    font-family: 'Nanum Brush Script', cursive;
+    animation: glow 2s infinite alternate;
+  }
+  p {
+    font-size: 1.2rem;
+    color: #ffddaa;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px #ffdd00, 0 0 20px #ffdd00; }
+    to { text-shadow: 0 0 30px #ff7f50, 0 0 60px #ff7f50; }
+  }
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎉 Happy New Year 2026, Yerin! 🎉</h1>
+  <h2>새해 복 많이 받아요! 💖</h2>
+  <p>From Cassian, Spain 🇪🇸</p>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let fireworks = [];
+let particles = [];
+
+class Firework {
+  constructor(x, y, targetY){
+    this.x = x;
+    this.y = y;
+    this.targetY = targetY;
+    this.speed = Math.random() * 5 + 5;
+    this.exploded = false;
+  }
+  update(){
+    if(this.y > this.targetY){
+      this.y -= this.speed;
+    } else if(!this.exploded){
+      this.explode();
+      this.exploded = true;
+    }
+  }
+  explode(){
+    for(let i=0;i<50;i++){
+      particles.push(new Particle(this.x, this.y));
+    }
+  }
+  draw(){
+    if(!this.exploded){
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 3, 0, Math.PI*2);
+      ctx.fillStyle = 'white';
+      ctx.fill();
+    }
+  }
+}
+
+class Particle {
+  constructor(x,y){
+    this.x = x;
+    this.y = y;
+    this.speedX = (Math.random()-0.5)*10;
+    this.speedY = (Math.random()-0.5)*10;
+    this.alpha = 1;
+    this.size = Math.random()*3+2;
+  }
+  update(){
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.alpha -= 0.02;
+  }
+  draw(){
+    ctx.globalAlpha = this.alpha;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+    ctx.fillStyle = `hsl(${Math.random()*360},100%,50%)`;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function animate(){
+  ctx.fillStyle = 'rgba(13,13,26,0.3)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  fireworks.forEach(fw => { fw.update(); fw.draw(); });
+  particles.forEach((p,i)=>{ p.update(); p.draw(); if(p.alpha<=0) particles.splice(i,1); });
+  requestAnimationFrame(animate);
+}
+
+function launchFirework(){
+  fireworks.push(new Firework(Math.random()*canvas.width, canvas.height, Math.random()*canvas.height/2));
+}
+setInterval(launchFirework, 500);
+animate();
+
+canvas.addEventListener('click', (e)=>{
+  fireworks.push(new Firework(e.clientX, canvas.height, e.clientY));
+});
+
+window.addEventListener('resize', ()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+
+<audio autoplay loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-happyrock.mp3" type="audio/mpeg">
+</audio>
+
+</body>
+</html>
